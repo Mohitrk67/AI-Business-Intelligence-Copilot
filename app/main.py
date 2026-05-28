@@ -21,11 +21,12 @@ from src.ingestion.schema_mapper import (
     detect_currency,
     INTERNAL_FIELDS
 )
+from src.preprocessing.data_cleaner import clean_data
 
 
 st.set_page_config(
     page_title="AI Business Intelligence Copilot",
-    page_icon="📊",
+    page_icon="BI",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -168,6 +169,28 @@ st.markdown("""
         color: #94a3b8;
         font-size: 0.9rem;
         margin-top: 0.8rem;
+    }
+    .metric-card {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 1rem 1.05rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        min-height: 112px;
+    }
+    .metric-card-label {
+        color: #475569;
+        font-size: 0.86rem;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-bottom: 0.55rem;
+        word-break: break-word;
+    }
+    .metric-card-value {
+        color: #0f172a;
+        font-size: 1.35rem;
+        font-weight: 750;
+        line-height: 1.2;
     }
     .story-copy-box, .insight-card {
         background: rgba(255,255,255,0.035);
@@ -405,6 +428,33 @@ def render_line_chart(chart_df, value_col_name):
     st.altair_chart(chart, use_container_width=True)
 
 
+def render_metric_cards(chart_df, value_col_name, max_cards=8):
+    if chart_df.empty:
+        st.warning("No values are available for this section.")
+        return
+
+    display_df = chart_df.head(max_cards)
+    cols = st.columns(min(len(display_df), 4))
+
+    for i, row in display_df.reset_index(drop=True).iterrows():
+        label = row["Label"]
+        value = row[value_col_name]
+
+        with cols[i % len(cols)]:
+            st.markdown(
+                f"""
+                <div class="metric-card">
+                    <div class="metric-card-label">{label}</div>
+                    <div class="metric-card-value">{format_kpi_value(value_col_name, value)}</div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    if len(chart_df) > max_cards:
+        st.caption(f"Showing top {max_cards} values. Switch to chart view for a wider comparison.")
+
+
 def render_missing_section(title, message):
     st.markdown('<div class="story-block">', unsafe_allow_html=True)
     st.markdown(f'<div class="story-title">{title}</div>', unsafe_allow_html=True)
@@ -412,26 +462,75 @@ def render_missing_section(title, message):
     st.markdown('</div>', unsafe_allow_html=True)
 
 
+def render_cleaning_summary(summary):
+    if not summary:
+        return
+
+    st.markdown("### Cleaning Summary")
+
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("Original rows", f"{summary.get('original_row_count', 0):,}")
+    metric_cols[1].metric("Cleaned rows", f"{summary.get('cleaned_row_count', 0):,}")
+    metric_cols[2].metric("Duplicates removed", f"{summary.get('duplicate_rows_removed', 0):,}")
+    metric_cols[3].metric(
+        "Rows dropped",
+        f"{summary.get('rows_dropped_due_to_missing_critical_fields', 0):,}",
+        help="Rows dropped because mapped critical fields such as amount or date were missing after cleaning."
+    )
+
+    detail_cols = st.columns(3)
+    detail_cols[0].info(
+        "Numeric fields cleaned: "
+        + (", ".join(summary.get("numeric_fields_cleaned", [])) or "None")
+    )
+    detail_cols[1].info(
+        "Date fields parsed: "
+        + (", ".join(summary.get("date_fields_parsed", [])) or "None")
+    )
+    detail_cols[2].info(
+        f"Columns standardized: {summary.get('columns_standardized', 0):,}"
+    )
+
+    missing_values = summary.get("missing_values_after_cleaning", {})
+    if missing_values:
+        with st.expander("Remaining missing values after cleaning"):
+            st.dataframe(
+                pd.DataFrame(
+                    missing_values.items(),
+                    columns=["Field", "Missing Values"]
+                ),
+                use_container_width=True
+            )
+
+
 def render_dynamic_story_section(title, subtitle, chart_df, chart_type, what_text, implication_text, growth_text, note):
     st.markdown('<div class="story-block">', unsafe_allow_html=True)
     st.markdown(f'<div class="story-title">{title}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="story-subtitle">{subtitle}</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="story-chart-shell">', unsafe_allow_html=True)
-
     if chart_df.empty:
         st.warning("This chart could not be generated because the required mapped columns are missing.")
     else:
         value_col_name = chart_df.columns[1]
+        visual_mode = st.session_state.get("visual_display_mode", "charts")
+        use_card_view = visual_mode == "cards" or len(chart_df) == 1
 
-        if chart_type == "line":
-            render_line_chart(chart_df, value_col_name)
+        if use_card_view:
+            render_metric_cards(chart_df, value_col_name)
+            if len(chart_df) == 1 and visual_mode == "charts":
+                st.caption("Only one segment is available, so this section is shown as a KPI card.")
+            else:
+                st.caption("KPI card view highlights the leading values without forcing every section into a chart.")
         else:
-            render_bar_chart(chart_df, value_col_name)
+            st.markdown('<div class="story-chart-shell">', unsafe_allow_html=True)
 
-        st.markdown(f'<div class="chart-note">{note}</div>', unsafe_allow_html=True)
+            if chart_type == "line":
+                render_line_chart(chart_df, value_col_name)
+            else:
+                render_bar_chart(chart_df, value_col_name)
 
-    st.markdown('</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="chart-note">{note}</div>', unsafe_allow_html=True)
+            st.markdown('</div>', unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3)
 
@@ -503,10 +602,10 @@ def answer_and_store(context, question):
 
 st.markdown("""
 <div class="hero-card">
-    <div class="hero-title">📊 AI Business Intelligence Copilot</div>
+    <div class="hero-title">AI Business Intelligence Copilot</div>
     <p class="hero-subtitle">
-        Production-style analytics workspace for KPI monitoring, trend discovery,
-        AI-generated insights, and natural language business Q&A.
+        Turn raw business datasets into cleaned analytics-ready data, KPI dashboards,
+        AI-generated executive insights, and natural language business Q&A.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -534,6 +633,12 @@ if "chat_history" not in st.session_state:
 if "currency_symbol" not in st.session_state:
     st.session_state.currency_symbol = "$"
 
+if "cleaning_summary" not in st.session_state:
+    st.session_state.cleaning_summary = None
+
+if "visual_display_mode" not in st.session_state:
+    st.session_state.visual_display_mode = "charts"
+
 if "copilot_question" not in st.session_state:
     st.session_state.copilot_question = ""
 
@@ -558,15 +663,32 @@ use_sample_data = st.checkbox(
 df = None
 
 if use_sample_data:
-    file_path = PROJECT_ROOT / "data" / "processed" / "cleaned_dataset.csv"
-    df = get_data(file_path)
+    sample_path = PROJECT_ROOT / "sample_data" / "sample_retail_uncleaned.csv"
+
+    if not sample_path.exists():
+        st.error("Sample dataset is missing. Expected sample_data/sample_retail_uncleaned.csv.")
+        st.stop()
+
+    raw_df = pd.read_csv(sample_path)
+    detected_currency = detect_currency(raw_df)
+    suggested_mapping = suggest_column_mapping(raw_df)
+    normalized_df = normalize_dataframe(raw_df, suggested_mapping)
+    df, cleaning_summary = clean_data(normalized_df, return_summary=True)
 
     st.session_state.active_df = df
     st.session_state.active_source = "sample"
-    st.session_state.currency_symbol = "₹"
+    st.session_state.currency_symbol = detected_currency
+    st.session_state.cleaning_summary = cleaning_summary
 
-    st.success("Using sample retail dataset.")
-    st.info("Detected currency: ₹")
+    st.success("Using uncleaned sample retail dataset.")
+    st.info(f"Detected currency: {detected_currency}")
+
+    st.markdown("### Raw Sample Dataset Preview")
+    st.dataframe(raw_df.head(), use_container_width=True)
+    render_cleaning_summary(cleaning_summary)
+
+    st.markdown("### Cleaned Sample Dataset Preview")
+    st.dataframe(df.head(), use_container_width=True)
 
 elif uploaded_files:
     try:
@@ -579,7 +701,7 @@ elif uploaded_files:
     st.session_state.currency_symbol = detected_currency
 
     st.markdown("### Combined Uploaded Dataset Preview")
-    st.dataframe(raw_df.head())
+    st.dataframe(raw_df.head(), use_container_width=True)
 
     if "source_file" in raw_df.columns:
         st.info(f"Files combined: {raw_df['source_file'].nunique()}")
@@ -609,35 +731,38 @@ elif uploaded_files:
 
         with current_col:
             mapping_dict[field] = st.selectbox(
-                f"{field} → {config['label']}",
+                f"{field} -> {config['label']}",
                 options,
                 index=default_index,
                 key=f"mapping_{field}"
             )
 
-    process_dataset = st.button("Process Dataset")
+    process_dataset = st.button("Clean and Generate Analytics")
 
     if process_dataset:
-        df = normalize_dataframe(raw_df, mapping_dict)
+        normalized_df = normalize_dataframe(raw_df, mapping_dict)
+        df, cleaning_summary = clean_data(normalized_df, return_summary=True)
 
         if df.empty:
             st.error(
-                "The dataset could not be processed. Please check whether the mapped columns contain valid data."
+                "The dataset could not be processed. Please check whether mapped fields such as amount or date contain usable values."
             )
             st.stop()
 
         st.session_state.active_df = df
         st.session_state.active_source = "uploaded"
+        st.session_state.cleaning_summary = cleaning_summary
         st.session_state.chat_history = []
         st.session_state.copilot_question = ""
 
-        st.success("Dataset successfully standardized.")
+        st.success("Dataset successfully cleaned and standardized.")
 
     if st.session_state.active_source == "uploaded" and st.session_state.active_df is not None:
         df = st.session_state.active_df
+        render_cleaning_summary(st.session_state.cleaning_summary)
 
-        st.markdown("### Standardized Dataset Preview")
-        st.dataframe(df.head())
+        st.markdown("### Cleaned Dataset Preview")
+        st.dataframe(df.head(), use_container_width=True)
 
         available_fields = list(df.columns)
         st.info(f"Available mapped fields: {', '.join(available_fields)}")
@@ -723,6 +848,25 @@ section_header(
 
 rankings = context.get("rankings", {})
 trends = context.get("trends", {})
+
+toggle_label = (
+    "Switch Visuals to KPI Cards"
+    if st.session_state.visual_display_mode == "charts"
+    else "Switch Visuals to Charts"
+)
+
+if st.button(toggle_label, key="toggle_visual_display"):
+    st.session_state.visual_display_mode = (
+        "cards"
+        if st.session_state.visual_display_mode == "charts"
+        else "charts"
+    )
+    st.rerun()
+
+st.caption(
+    "Current visual mode: "
+    + ("KPI cards" if st.session_state.visual_display_mode == "cards" else "charts")
+)
 
 if "category_revenue" in rankings:
     category_df = dict_to_dataframe(rankings["category_revenue"], "Revenue", top_n=10)

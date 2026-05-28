@@ -5,7 +5,6 @@ from functools import lru_cache
 from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
-from openai import OpenAI
 
 
 # -----------------------------
@@ -46,10 +45,16 @@ def _normalize_question(question: str) -> str:
     return " ".join(question.strip().lower().split())
 
 
-def _get_openai_client() -> Optional[OpenAI]:
+def _get_openai_client():
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
+
+    try:
+        from openai import OpenAI
+    except ImportError:
+        return None
+
     return OpenAI(api_key=api_key)
 
 

@@ -4,7 +4,6 @@ import time
 from typing import Any, Dict
 
 from dotenv import load_dotenv
-from openai import OpenAI
 
 
 load_dotenv()
@@ -16,6 +15,12 @@ def _get_openai_client():
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return None
+
+    try:
+        from openai import OpenAI
+    except ImportError:
+        return None
+
     return OpenAI(api_key=api_key)
 
 

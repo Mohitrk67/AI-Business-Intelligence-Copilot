@@ -1,9 +1,12 @@
 # Environments
 .env
+.env.*
+!.env.example
 .venv
 venv/
 ENV/
 env/
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
@@ -30,6 +33,7 @@ wheels/
 # Data/Outputs
 data/
 outputs/
+*.log
 
 # IDEs
 .vscode/

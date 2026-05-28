@@ -1,5 +1,11 @@
 import pandas as pd
 
+from src.preprocessing.data_cleaner import (
+    clean_boolean_series,
+    clean_numeric_series,
+    parse_date_series,
+)
+
 
 # -----------------------------
 # INTERNAL FIELD DEFINITIONS
@@ -288,19 +294,7 @@ def _clean_numeric_series(series):
     - 4,500
     """
 
-    return pd.to_numeric(
-        series
-        .astype(str)
-        .str.replace(",", "", regex=False)
-        .str.replace("$", "", regex=False)
-        .str.replace("₹", "", regex=False)
-        .str.replace("€", "", regex=False)
-        .str.replace("£", "", regex=False)
-        .str.replace("C$", "", regex=False)
-        .str.replace("A$", "", regex=False)
-        .str.strip(),
-        errors="coerce"
-    )
+    return clean_numeric_series(series)
 
 
 def normalize_dataframe(df, mapping_dict):
@@ -322,56 +316,23 @@ def normalize_dataframe(df, mapping_dict):
 
     # Amount
     if "amount" in normalized_df.columns:
-        normalized_df["amount"] = _clean_numeric_series(normalized_df["amount"])
+        normalized_df["amount"] = clean_numeric_series(normalized_df["amount"])
 
     # Quantity
     if "qty" in normalized_df.columns:
-        normalized_df["qty"] = _clean_numeric_series(normalized_df["qty"])
+        normalized_df["qty"] = clean_numeric_series(normalized_df["qty"])
 
     # Age
     if "age" in normalized_df.columns:
-        normalized_df["age"] = _clean_numeric_series(normalized_df["age"])
+        normalized_df["age"] = clean_numeric_series(normalized_df["age"])
 
     # Date
     if "date" in normalized_df.columns:
-        normalized_df["date"] = pd.to_datetime(
-            normalized_df["date"],
-            errors="coerce"
-        )
+        normalized_df["date"] = parse_date_series(normalized_df["date"])
 
     # B2B
     if "b2b" in normalized_df.columns:
-        normalized_df["b2b"] = (
-            normalized_df["b2b"]
-            .astype(str)
-            .str.lower()
-            .str.strip()
-            .map({
-                "true": True,
-                "yes": True,
-                "1": True,
-                "business": True,
-                "b2b": True,
-                "false": False,
-                "no": False,
-                "0": False,
-                "consumer": False,
-                "non-b2b": False,
-                "non b2b": False
-            })
-        )
-
-    # Drop rows only where mapped critical values are invalid.
-    critical_columns = []
-
-    if "amount" in normalized_df.columns:
-        critical_columns.append("amount")
-
-    if "date" in normalized_df.columns:
-        critical_columns.append("date")
-
-    if critical_columns:
-        normalized_df = normalized_df.dropna(subset=critical_columns)
+        normalized_df["b2b"] = clean_boolean_series(normalized_df["b2b"])
 
     return normalized_df
 

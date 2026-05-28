@@ -1,0 +1,12 @@
+Order Number,Transaction Date,Sales Amount,Units Sold,Product Category,Sales Channel,Ship State,Ship City,Customer Age,Business Customer,Currency
+R-1001,04-12-2022,"INR 1,249.00",2,Kurta,Amazon,Maharashtra,Mumbai,29,No,INR
+R-1002,2022/12/05,"Rs. 899",1,Set,Myntra,Karnataka,Bengaluru,34,False,INR
+R-1003,06-12-2022,"1,599 INR",3,Dress,Ajio,Delhi,New Delhi,NA,Yes,INR
+R-1004,07-Dec-2022,"about 650",1,Kurta,Amazon,Tamil Nadu,Chennai,41,No,INR
+R-1005,2022-12-08,"INR 2,100",2,Ethnic Wear,Website,Gujarat,Ahmedabad,37,B2B,INR
+R-1006,09-12-2022,"",1,Set,Myntra,Rajasthan,Jaipur,28,No,INR
+R-1007,null,"INR 770",1,Dress,Amazon,Kerala,Kochi,32,False,INR
+R-1008,11-12-2022,"INR 1,050",N/A,Kurta,Flipkart,West Bengal,Kolkata,45,Consumer,INR
+R-1009,12-12-2022,"INR 1,875.50",2,Set,Website,Punjab,Ludhiana,None,Business,INR
+R-1010,13-12-2022,"Rs 560",1,Accessories,Amazon,Haryana,Gurugram,26,No,INR
+R-1010,13-12-2022,"Rs 560",1,Accessories,Amazon,Haryana,Gurugram,26,No,INR
