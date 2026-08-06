@@ -184,17 +184,6 @@ Example Streamlit secrets value:
 OPENAI_API_KEY = "your_openai_api_key_here"
 ```
 
-## Screenshots
-
-Add screenshots here after running the app:
-
-- Raw dataset upload and mapping screen.
-- Cleaning summary.
-- KPI dashboard.
-- Visual analytics section.
-- AI insights section.
-- Ask Copilot section.
-
 ## Example Business Questions
 
 - Which category generates the highest revenue?
