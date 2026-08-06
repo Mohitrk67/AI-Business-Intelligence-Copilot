@@ -1,31 +1,35 @@
 # AI Business Intelligence Copilot
-
-AI Business Intelligence Copilot is a Streamlit application that turns raw or uncleaned business datasets into cleaned analytics-ready data, KPI dashboards, visual analytics, AI-generated executive insights, and natural language business Q&A.
-
-The project is positioned for business intelligence, retail analytics, supply chain analytics, and decision-support use cases where users may not start with a perfectly prepared dataset.
+AI Business Intelligence Copilot is a Streamlit application that accepts CSV and Excel files, supports data cleaning and heuristic schema mapping, generates KPI dashboards and visual analysis, and provides context-based executive insights and business Q&A.
+The application is designed for tabular retail and business datasets that follow supported fields such as revenue, category, channel, geography, date, order quantity, and customer type.
 
 ## Business Problem
 
-Business teams often receive messy spreadsheets with inconsistent column names, blank values, mixed date formats, currency symbols, duplicate rows, and fields that do not match dashboard requirements. Traditional dashboards usually assume clean data already exists.
+Business teams often work with spreadsheets containing inconsistent column names, blank values, mixed date formats, currency symbols, duplicate rows, and fields that do not directly match reporting requirements.
 
-This app demonstrates an end-to-end BI workflow:
+Most dashboards assume that the data has already been cleaned and structured. This project demonstrates a guided analytics workflow that helps users prepare supported tabular data before generating KPIs, charts, executive insights, and business Q&A.
 
-1. Upload raw business data.
-2. Detect currency and suggest schema mappings.
-3. Clean and standardize mapped fields.
-4. Generate KPIs, visual analytics, executive AI insights, and conversational Q&A.
+## Application Workflow
 
-## What The App Does
+1. Upload one or more CSV or Excel files.
+2. Preview the uploaded data.
+3. Detect the likely currency.
+4. Suggest mappings between uploaded columns and the internal analytics schema.
+5. Review and confirm the suggested mappings.
+6. Clean and normalize the mapped fields.
+7. Generate KPI cards, charts, executive insights, and business Q&A.
+
+## What the App Does
 
 - Accepts CSV and Excel uploads, including multiple files.
-- Previews raw uploaded data before processing.
-- Detects currency from currency fields or amount-like fields.
-- Suggests mappings from uploaded columns to an internal analytics schema.
-- Cleans mapped data dynamically rather than relying on one fixed dataset.
-- Generates KPI cards and visual analytics for available fields.
-- Produces AI executive insights using OpenAI when an API key is available.
-- Provides a natural language Q&A Copilot for business questions.
-- Gracefully skips unavailable analytics when optional fields are missing.
+- Previews uploaded data before processing.
+- Detects currency from currency and amount-like fields.
+- Suggests heuristic mappings from uploaded columns to a supported internal schema.
+- Allows the user to review and confirm mappings.
+- Cleans mapped data and prepares it for analysis.
+- Generates KPI cards and visual analytics for available supported fields.
+- Produces executive insights using the OpenAI API when a valid API key is available.
+- Supports context-based business Q&A.
+- Skips unsupported analytics sections when required fields are unavailable.
 
 ## Data Cleaning And Schema Mapping Workflow
 
@@ -67,7 +71,7 @@ Not every dataset needs every field. The analytics layer uses whatever fields ar
 
 - AI-powered BI and decision-support workflow.
 - Upload-first analytics instead of a fixed dashboard-only demo.
-- Dynamic schema mapping for messy business data.
+- Heuristic schema mapping with user review and confirmation.
 - KPI dashboard with revenue, order, quantity, age, and B2B metrics when available.
 - Category, channel, geography, and time-based visual analytics.
 - AI-generated executive summary, risk signal, performance focus, and recommended action.
@@ -89,25 +93,21 @@ Not every dataset needs every field. The analytics layer uses whatever fields ar
 
 ```text
 AI-Business-Intelligence-Copilot/
-|-- app/
-|   |-- main.py
-|-- sample_data/
-|   |-- sample_retail_uncleaned.csv
-|   |-- sample_retail_cleaned.csv
-|-- src/
-|   |-- analytics/
-|   |-- ingestion/
-|   |-- llm/
-|   |-- preprocessing/
-|   |-- visualization/
-|-- data/
-|   |-- raw/
-|   |-- processed/
-|-- outputs/
-|-- .env.example
-|-- .gitignore
-|-- README.md
-|-- requirements.txt
+├── app/
+│   └── main.py
+├── sample_data/
+│   ├── sample_retail_uncleaned.csv
+│   └── sample_retail_cleaned.csv
+├── src/
+│   ├── analytics/
+│   ├── ingestion/
+│   ├── llm/
+│   ├── preprocessing/
+│   └── visualization/
+├── .env.example
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
 ## How To Run Locally
@@ -224,8 +224,9 @@ Add screenshots here after running the app:
 
 ## Author
 
-Mohit Kalicharan Ranganath
+**Mohit Kalicharan Ranganath**
 
-Master's in Engineering Management, Stevens Institute of Technology
+Management Trainee – Data Engineer at Deloitte India  
+M.Eng. in Engineering Management, Stevens Institute of Technology
 
-Focused on business intelligence, data analytics, supply chain analytics, AI applications, and intelligent decision-support systems.
+Focused on data analytics, business intelligence, operations analytics, supply chain analytics, and practical data-engineering applications.
